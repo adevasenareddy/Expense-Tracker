@@ -1,4 +1,3 @@
-
 import streamlit as st
 import pandas as pd
 from datetime import date
@@ -19,20 +18,14 @@ from database.db_manager import (
 )
 
 
-# ==========================================
-# PAGE CONFIGURATION
-# ==========================================
-
 st.set_page_config(
     page_title="Expense Tracker",
-    page_icon="",
+    page_icon="💰",
     layout="wide"
 )
 
 
-# ==========================================
-# SESSION STATE
-# ==========================================
+# Session state
 
 if "logged_in" not in st.session_state:
     st.session_state.logged_in = False
@@ -44,13 +37,11 @@ if "username" not in st.session_state:
     st.session_state.username = ""
 
 
-# ==========================================
-# LOGIN AND REGISTRATION
-# ==========================================
+# Login and registration
 
 def login_page():
 
-    st.title("Expense Tracker")
+    st.title("💰 Expense Tracker")
     st.subheader("Login or Create an Account")
 
     option = st.radio(
@@ -61,17 +52,12 @@ def login_page():
 
     if option == "Register":
 
-        st.subheader("Create Account")
+        st.subheader("📝 Create Account")
 
         with st.form("register_form"):
 
             username = st.text_input("Username")
-
-            password = st.text_input(
-                "Password",
-                type="password"
-            )
-
+            password = st.text_input("Password", type="password")
             confirm_password = st.text_input(
                 "Confirm Password",
                 type="password"
@@ -101,16 +87,12 @@ def login_page():
 
     else:
 
-        st.subheader("Login")
+        st.subheader("🔑 Login")
 
         with st.form("login_form"):
 
             username = st.text_input("Username")
-
-            password = st.text_input(
-                "Password",
-                type="password"
-            )
+            password = st.text_input("Password", type="password")
 
             submit = st.form_submit_button("Login")
 
@@ -134,9 +116,7 @@ def login_page():
                 st.error("Invalid username or password!")
 
 
-# ==========================================
-# GET EXPENSE DATA
-# ==========================================
+# Get expense data
 
 def get_expense_dataframe(user_id):
 
@@ -152,11 +132,7 @@ def get_expense_dataframe(user_id):
 
     if expenses:
 
-        df = pd.DataFrame(
-            expenses,
-            columns=columns
-        )
-
+        df = pd.DataFrame(expenses, columns=columns)
         df["Date"] = pd.to_datetime(df["Date"])
 
     else:
@@ -166,15 +142,13 @@ def get_expense_dataframe(user_id):
     return expenses, df
 
 
-# ==========================================
-# MAIN APPLICATION
-# ==========================================
+# Main application
 
 def main_app():
 
     user_id = st.session_state.user_id
 
-    st.sidebar.title("Expense Tracker")
+    st.sidebar.title("💰 Expense Tracker")
 
     st.sidebar.write(
         f"Welcome, {st.session_state.username}!"
@@ -183,19 +157,19 @@ def main_app():
     menu = st.sidebar.radio(
         "Navigation",
         [
-            "Dashboard",
-            "Add Expense",
-            "View Expenses",
-            "Manage Expenses",
-            "Categories & Budgets",
-            "Spending Alerts",
-            "Reports"
+            "🏠 Dashboard",
+            "➕ Add Expense",
+            "📋 View Expenses",
+            "✏️ Manage Expenses",
+            "📂 Categories & Budgets",
+            "🔔 Spending Alerts",
+            "📊 Reports"
         ]
     )
 
     st.sidebar.divider()
 
-    if st.sidebar.button("Logout"):
+    if st.sidebar.button("🚪 Logout"):
 
         st.session_state.logged_in = False
         st.session_state.user_id = None
@@ -204,23 +178,19 @@ def main_app():
         st.rerun()
 
     expenses, df = get_expense_dataframe(user_id)
-
     categories = view_categories(user_id)
 
-    # ======================================
-    # DASHBOARD
-    # ======================================
 
-    if menu == "Dashboard":
+    # Dashboard
 
-        st.title("Dashboard")
+    if menu == "🏠 Dashboard":
+
+        st.title("🏠 Dashboard")
 
         if not df.empty:
 
             total_expenses = df["Amount"].sum()
-
             transaction_count = len(df)
-
             average_expense = df["Amount"].mean()
 
             col1, col2, col3 = st.columns(3)
@@ -321,7 +291,6 @@ def main_app():
                 if budget > 0:
 
                     progress = min(spent / budget, 1.0)
-
                     st.progress(progress)
 
                     if spent > budget:
@@ -344,13 +313,12 @@ def main_app():
 
             st.info("No budget information available.")
 
-    # ======================================
-    # ADD EXPENSE
-    # ======================================
 
-    elif menu == "Add Expense":
+    # Add expense
 
-        st.title("Add Expense")
+    elif menu == "➕ Add Expense":
+
+        st.title("➕ Add Expense")
 
         if categories:
 
@@ -389,6 +357,7 @@ def main_app():
 
                 if result is False:
                     st.error("Unable to add expense.")
+
                 else:
                     st.success("Expense added successfully!")
                     st.rerun()
@@ -397,13 +366,12 @@ def main_app():
 
             st.warning("No categories available. Add a category first.")
 
-    # ======================================
-    # VIEW EXPENSES
-    # ======================================
 
-    elif menu == "View Expenses":
+    # View expenses
 
-        st.title("View Expenses")
+    elif menu == "📋 View Expenses":
+
+        st.title("📋 View Expenses")
 
         if not df.empty:
 
@@ -459,13 +427,12 @@ def main_app():
 
             st.info("No expenses found.")
 
-    # ======================================
-    # MANAGE EXPENSES
-    # ======================================
 
-    elif menu == "Manage Expenses":
+    # Manage expenses
 
-        st.title("Manage Expenses")
+    elif menu == "✏️ Manage Expenses":
+
+        st.title("✏️ Manage Expenses")
 
         if expenses:
 
@@ -480,7 +447,6 @@ def main_app():
             )
 
             expense = expense_options[selected]
-
             transaction_id = expense[0]
 
             st.subheader("Update Expense")
@@ -514,6 +480,7 @@ def main_app():
 
                 if result is False:
                     st.error("Unable to update expense.")
+
                 else:
                     st.success("Expense updated successfully!")
                     st.rerun()
@@ -537,6 +504,7 @@ def main_app():
 
                     if result is False:
                         st.error("Unable to delete expense.")
+
                     else:
                         st.success("Expense deleted successfully!")
                         st.rerun()
@@ -549,13 +517,12 @@ def main_app():
 
             st.info("No expenses available.")
 
-    # ======================================
-    # CATEGORIES AND BUDGETS
-    # ======================================
 
-    elif menu == "Categories & Budgets":
+    # Categories and budgets
 
-        st.title("Categories & Budgets")
+    elif menu == "📂 Categories & Budgets":
+
+        st.title("📂 Categories & Budgets")
 
         st.subheader("Your Categories")
 
@@ -608,6 +575,7 @@ def main_app():
 
                 if result is False:
                     st.error("Unable to add category.")
+
                 else:
                     st.success("Category added successfully!")
                     st.rerun()
@@ -656,42 +624,30 @@ def main_app():
 
                 if result is False:
                     st.error("Unable to update budget.")
+
                 else:
                     st.success("Budget updated successfully!")
                     st.rerun()
 
-    # ======================================
-    # SPENDING ALERTS
-    # ======================================
 
-    elif menu == "Spending Alerts":
+    # Spending alerts
 
-        st.title("Spending Alerts")
+    elif menu == "🔔 Spending Alerts":
+
+        st.title("🔔 Spending Alerts")
 
         alerts = view_alerts(user_id)
 
         if alerts:
-
-            # Supports the current six-column alert records.
-            # Also supports the original four-column format.
 
             unread_count = 0
 
             for alert in alerts:
 
                 if len(alert) >= 6:
-
-                    alert_id = alert[0]
-                    alert_message = alert[3]
                     is_read = alert[4]
-                    created_at = alert[5]
-
                 else:
-
-                    alert_id = alert[0]
-                    alert_message = alert[1]
                     is_read = alert[2]
-                    created_at = alert[3]
 
                 if is_read == 0:
                     unread_count += 1
@@ -735,6 +691,7 @@ def main_app():
 
                         if result is False:
                             st.error("Unable to update alert.")
+
                         else:
                             st.success("Alert marked as read.")
                             st.rerun()
@@ -745,13 +702,12 @@ def main_app():
 
             st.success("No spending alerts!")
 
-    # ======================================
-    # MONTHLY REPORTS
-    # ======================================
 
-    elif menu == "Reports":
+    # Monthly reports
 
-        st.title("Monthly Expense Reports")
+    elif menu == "📊 Reports":
+
+        st.title("📊 Monthly Expense Reports")
 
         if df.empty:
 
@@ -782,9 +738,7 @@ def main_app():
             ].copy()
 
             total = monthly_df["Amount"].sum()
-
             count = len(monthly_df)
-
             average = total / count if count > 0 else 0
 
             col1, col2, col3 = st.columns(3)
@@ -884,14 +838,9 @@ def main_app():
             )
 
 
-# ==========================================
-# APPLICATION ENTRY POINT
-# ==========================================
+# Application entry point
 
 if st.session_state.logged_in:
-
     main_app()
-
 else:
-
     login_page()
